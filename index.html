@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MED_ENGINE, réviser médecine sur son ordinateur</title>
+<meta name="description" content="Une application Windows pour réviser médecine : QCM corrigés proposition par proposition, rappels au bon moment, épreuves blanches. Gratuite, sans compte, hors ligne.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --papier:#f3f6fc; --carte:#fff; --encre:#101a2e; --encre-2:#46546f; --trait:#d9e1ef;
+  --bleu:#3567d6; --bleu-fonce:#263f70; --lavis:#e8eefb;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--papier); color:var(--encre);
+  font:17px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.page{max-width:1040px; margin:0 auto; padding:0 24px}
+a{color:var(--bleu)}
+:focus-visible{outline:3px solid var(--bleu); outline-offset:3px; border-radius:6px}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  line-height:1.15; text-wrap:balance; margin:0}
+h2{font-size:clamp(25px,3.2vw,32px); font-weight:700; letter-spacing:-.01em}
+h3{font-size:19px; font-weight:650}
+p{margin:0; max-width:64ch}
+header{display:flex; align-items:center; gap:11px; padding-top:22px; font-weight:700}
+header svg,header img{width:32px; height:32px; display:block}
+
+.accueil{padding:clamp(44px,7vw,84px) 0 0}
+.accueil h1{font-size:clamp(35px,6vw,62px); font-weight:750; letter-spacing:-.025em; max-width:23ch}
+.accueil .dit{margin-top:20px; font-size:clamp(18px,2vw,20px); color:var(--encre-2); max-width:56ch}
+.prendre{display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px; margin-top:30px}
+.bouton{display:inline-block; background:var(--bleu); color:#fff; text-decoration:none;
+  font-weight:650; font-size:18px; padding:14px 24px; border-radius:11px}
+.bouton:hover{background:var(--bleu-fonce)}
+.bouton.clair{background:var(--carte); color:var(--bleu-fonce); border:1px solid var(--trait);
+  font-size:16px; padding:11px 18px}
+.bouton.clair:hover{border-color:var(--bleu)}
+.petit{font-size:15px; color:var(--encre-2)}
+.capture{display:block; width:100%; height:auto; border:1px solid var(--trait); border-radius:14px;
+  box-shadow:0 18px 44px rgba(38,63,112,.13); background:var(--carte)}
+.accueil figure{margin:clamp(38px,5vw,56px) 0 0}
+figcaption{margin-top:12px; font-size:15px; color:var(--encre-2)}
+
+section{padding-top:clamp(62px,9vw,104px)}
+.etapes{list-style:none; counter-reset:e; margin:30px 0 0; padding:0; display:grid; gap:0}
+.etapes li{counter-increment:e; display:grid; grid-template-columns:46px minmax(0,1fr); padding:22px 0;
+  border-top:1px solid var(--trait)}
+.etapes li::before{content:counter(e); font-size:22px; font-weight:700; color:var(--bleu); line-height:1.2}
+.etapes p{margin-top:6px; color:var(--encre-2)}
+.etapes b{color:var(--encre)}
+
+.vide{background:var(--bleu-fonce); color:#fff; border-radius:18px; padding:clamp(28px,5vw,52px);
+  margin-top:clamp(62px,9vw,104px)}
+.vide > p{margin-top:14px; color:#dbe4f7}
+.vide dl{margin:26px 0 0; display:grid; gap:20px 36px; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.vide dt{font-weight:650; font-size:18px}
+.vide dd{margin:5px 0 0; color:#dbe4f7; font-size:16px}
+.vide .bouton{margin-top:28px; background:#fff; color:var(--bleu-fonce); font-size:16px; padding:12px 20px}
+.vide .bouton:hover{background:var(--lavis)}
+.vide :focus-visible{outline-color:#fff}
+
+.duo{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:clamp(28px,5vw,60px); align-items:center}
+.duo dl{margin:24px 0 0}
+.duo dt{font-weight:650; margin-top:18px}
+.duo dd{margin:3px 0 0; color:var(--encre-2)}
+
+details{border-top:1px solid var(--trait)}
+details:last-of-type{border-bottom:1px solid var(--trait)}
+summary{cursor:pointer; font-weight:650; padding:17px 0}
+details p{padding:0 0 18px; color:var(--encre-2)}
+details p + p{margin-top:-8px}
+.questions{margin-top:26px}
+code{font:14px/1.5 Consolas,ui-monospace,monospace; overflow-wrap:anywhere; background:var(--lavis);
+  padding:2px 5px; border-radius:5px; color:var(--encre)}
+footer{margin-top:clamp(62px,9vw,104px); padding:26px 0 44px; border-top:1px solid var(--trait);
+  font-size:15px; color:var(--encre-2)}
+@media (max-width:760px){
+  .duo{grid-template-columns:minmax(0,1fr)}
+  .accueil .capture{width:175%; max-width:none; margin-left:0; border-radius:12px}
+  .accueil .cadre{overflow-x:auto; border-radius:12px}
+  .prendre .bouton,.vide .bouton{width:100%; text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header><img src="logo.svg" alt="" width="32" height="32"><span>MED_ENGINE</span></header>
+
+<main>
+<div class="accueil">
+  <h1>Des QCM de médecine qui reviennent au bon moment</h1>
+  <p class="dit">MED_ENGINE corrige chaque proposition, retient celles que tu rates et te les
+    repose avant que tu les oublies. Sur ton ordinateur, sans connexion et sans compte.</p>
+  <div class="prendre" id="telecharger">
+    <a class="bouton" href="https://github.com/Panoramixie/med-engine/releases/download/v2.81/MED_ENGINE_installation_v2.81.exe">Télécharger pour Windows</a>
+    <span class="petit">Version 2.81, 33 Mo, gratuit. Windows 10 ou 11.</span>
+  </div>
+  <figure>
+    <div class="cadre" tabindex="0" role="group" aria-label="Capture d'écran de la correction d'un QCM">
+      <img class="capture" src="img/correction.jpg" width="870" height="804"
+        alt="La correction d’un QCM sur le trajet du sang : chaque proposition dit si elle est vraie, si elle a été cochée ou oubliée, et pourquoi.">
+    </div>
+    <figcaption>La correction d’un QCM : ce que tu as coché, ce que tu as oublié, et la raison.</figcaption>
+  </figure>
+</div>
+
+<section id="installer">
+  <h2>L’installer</h2>
+  <ol class="etapes">
+    <li><div><h3>Ouvre le fichier téléchargé</h3>
+      <p>Il s’appelle <code>MED_ENGINE_installation_v2.81.exe</code>. Pas besoin d’être
+        administrateur de l’ordinateur.</p></div></li>
+    <li><div><h3>Windows affiche un avertissement bleu</h3>
+      <p>« Windows a protégé votre ordinateur » : c’est normal, l’appli n’est pas signée par une
+        entreprise, car cette signature est payante. Clique sur <b>Informations complémentaires</b>,
+        puis sur <b>Exécuter quand même</b>.</p></div></li>
+    <li><div><h3>Clique sur Suivant, puis sur Installer</h3>
+      <p>MED_ENGINE apparaît dans le menu Démarrer. Si sa fenêtre ne s’ouvre pas, prends
+        « MED_ENGINE dans le navigateur », juste à côté.</p></div></li>
+  </ol>
+</section>
+
+<div class="vide">
+  <h2>L’appli arrive sans aucune carte</h2>
+  <p>Les cours appartiennent à leurs auteurs : aucun n’est fourni ici. Tu la remplis toi-même.</p>
+  <dl>
+    <div><dt>Avec le pack Découverte</dt>
+      <dd>Onze cartes sur le cœur, écrites pour essayer l’appli.</dd></div>
+    <div><dt>Avec tes propres cartes</dt>
+      <dd>QCM, réponses courtes, textes à trous ou définitions, par « Créer une carte ».</dd></div>
+    <div><dt>Avec un pack qu’on t’a envoyé</dt>
+      <dd>Dans Réglages, « Importer un paquet », sans décompresser le fichier.</dd></div>
+  </dl>
+  <a class="bouton" href="MED_ENGINE_pack_decouverte.zip" download>Télécharger le pack Découverte</a>
+</div>
+
+<section class="duo">
+  <div>
+    <h2>Ce que tu fais avec</h2>
+    <dl>
+      <dt>Réviser chaque jour</dt>
+      <dd>L’appli choisit les cartes du jour. Une carte ratée revient vite, une carte sue s’espace.</dd>
+      <dt>Passer une épreuve blanche</dt>
+      <dd>Un chrono, aucune correction avant la fin, puis une note sur 20.</dd>
+      <dt>Reprendre tes erreurs</dt>
+      <dd>Un bouton par matière relance les QCM que tu as ratés.</dd>
+      <dt>Suivre ta progression</dt>
+      <dd>Ce que tu as lu, testé et retenu, chapitre par chapitre.</dd>
+    </dl>
+  </div>
+  <img class="capture" src="img/epreuve.jpg" width="878" height="650"
+    alt="Le réglage d’une épreuve blanche : nombre de questions, types, source et durée par question.">
+</section>
+
+<section>
+  <h2>Avant de l’installer</h2>
+  <div class="questions">
+    <details><summary>Et sur Mac, tablette ou téléphone ?</summary>
+      <p>Pas pour l’instant : MED_ENGINE ne s’installe que sur un ordinateur Windows 10 ou 11.</p></details>
+    <details><summary>Où vont mes révisions ?</summary>
+      <p>Elles restent sur ton ordinateur, dans <code>%LOCALAPPDATA%\MED_ENGINE</code>. L’appli n’envoie rien en ligne.</p></details>
+    <details><summary>Comment passer à une nouvelle version ?</summary>
+      <p>Ferme MED_ENGINE, télécharge le nouvel installateur et ouvre-le. Il remplace l’ancienne
+        version et garde tes cartes et tes révisions.</p></details>
+    <details><summary>Comment la désinstaller ?</summary>
+      <p>Dans les Paramètres de Windows, « Applications installées », puis MED_ENGINE. Tes révisions
+        sont gardées ; pour les effacer aussi, supprime le dossier indiqué plus haut.</p></details>
+    <details><summary>Comment vérifier le fichier téléchargé ?</summary>
+      <p>Son empreinte SHA-256 est <code>fce75e27ec1e43ef9874b69dd522ec392b78c56c2c48306a7d801c5859b266c7</code>. Compare-la avec celle que donne
+        <code>Get-FileHash</code> dans PowerShell.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>MED_ENGINE 2.81. Un outil de révision, qui ne remplace ni les
+  cours ni un avis médical.</footer>
+</div>
+</body>
+</html>
